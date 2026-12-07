@@ -8,14 +8,36 @@
 #' stored or sent along with the encrypted data. Each of these outputs is required to decrypt
 #' the data with the corresponding private key.
 #'
+#' With a post-quantum ML-KEM key (see [mlkem_keygen()]) the session key is not
+#' encrypted but derived with [kem_encapsulate()]: the `session` output then holds
+#' the KEM ciphertext, from which the private key holder recovers the same session
+#' key with [kem_decapsulate()].
+#'
+#' The `cipher` parameter selects the AES-256 mode used to encrypt the data. The
+#' same `cipher` must be passed to `decrypt_envelope()`, because it is not stored
+#' in the envelope.
+#'
+#'  - `"gcm"` (default): authenticated AES-256-GCM with a 12 byte IV. The 16 byte
+#'    authentication tag is appended to the encrypted `data`, i.e. the last 16 bytes
+#'    of `data` are the tag. Decryption fails if the key is wrong or the data was
+#'    modified. With RSA the session key is encrypted with OAEP padding
+#'    (`rsa_encrypt(key, pubkey, oaep = TRUE)`).
+#'  - `"cbc"`: AES-256-CBC with a 16 byte IV. The data is not authenticated, so
+#'    decryption with the wrong key or of modified data may fail with an error
+#'    or may return garbage. With RSA the session key is encrypted with PKCS #1 v1.5
+#'    padding, as in OpenSSL's `EVP_SealInit()`. This was the only format in
+#'    openssl versions before 3.0.0: use `cipher = "cbc"` to decrypt such legacy
+#'    envelopes.
+#'
 #' @useDynLib openssl R_envelope_encrypt
 #' @aliases envelope
 #' @references <https://wiki.openssl.org/index.php/EVP_Asymmetric_Encryption_and_Decryption_of_an_Envelope>
 #' @export
 #' @rdname encrypt_envelope
 #' @inheritParams signature_create
-#' @param iv 16 byte raw vector returned by `encrypt_envelope`.
+#' @param iv raw vector returned by `encrypt_envelope` (16 bytes for CBC, 12 bytes for GCM).
 #' @param session raw vector with encrypted session key as returned by `encrypt_envelope`.
+#' @param cipher either `"gcm"` (default) or `"cbc"`, see details.
 #' @examples # Requires RSA key
 #' key <- rsa_keygen()
 #' pubkey <- key$pubkey
@@ -28,22 +50,67 @@
 #' # Decrypt
 #' orig <- decrypt_envelope(out$data, out$iv, out$session, key)
 #' stopifnot(identical(msg, orig))
-encrypt_envelope <- function(data, pubkey = my_pubkey()){
+#'
+#' # Legacy (unauthenticated) CBC envelopes
+#' out <- encrypt_envelope(msg, pubkey, cipher = "cbc")
+#' orig <- decrypt_envelope(out$data, out$iv, out$session, key, cipher = "cbc")
+#' stopifnot(identical(msg, orig))
+encrypt_envelope <- function(data, pubkey = my_pubkey(), cipher = c("gcm", "cbc")){
   pk <- read_pubkey(pubkey)
-  stopifnot(inherits(pk, "rsa"))
   data <- path_or_raw(data)
-  out <- .Call(R_envelope_encrypt, data, pk)
-  structure(out, names = c("iv", "session", "data"))
+  cipher <- match.arg(cipher)
+  check_envelope_key(pk)
+  if(inherits(pk, "mlkem")){
+    kem <- kem_encapsulate(pk)
+    secret <- kem$secret
+    session <- kem$ciphertext
+  } else if(cipher == "gcm"){
+    secret <- rand_bytes(32)
+    session <- rsa_encrypt(secret, pk, oaep = TRUE)
+  } else {
+    out <- .Call(R_envelope_encrypt, data, pk)
+    return(structure(out, names = c("iv", "session", "data")))
+  }
+  if(cipher == "gcm"){
+    iv <- rand_bytes(12)
+    out <- aes_gcm_encrypt(data, key = secret, iv = iv)
+    # Append the 16 byte authentication tag to the ciphertext
+    out <- c(as.vector(out), attr(out, "tag"))
+  } else {
+    iv <- rand_bytes(16)
+    out <- as.vector(aes_cbc_encrypt(data, key = secret, iv = iv))
+  }
+  list(iv = iv, session = session, data = out)
 }
 
 #' @useDynLib openssl R_envelope_decrypt
 #' @export
 #' @rdname encrypt_envelope
-decrypt_envelope <- function(data, iv, session, key = my_key(), password){
+decrypt_envelope <- function(data, iv, session, key = my_key(), password, cipher = c("gcm", "cbc")){
   sk <- read_key(key, password = password)
-  stopifnot(inherits(sk, "rsa"))
   stopifnot(is.raw(iv))
   stopifnot(is.raw(session))
   data <- path_or_raw(data)
-  .Call(R_envelope_decrypt, data, iv, session, sk)
+  cipher <- match.arg(cipher)
+  check_envelope_key(sk)
+  if(inherits(sk, "mlkem")){
+    secret <- kem_decapsulate(session, sk)
+  } else if(cipher == "gcm"){
+    secret <- rsa_decrypt(session, sk, oaep = TRUE)
+  } else {
+    return(.Call(R_envelope_decrypt, data, iv, session, sk))
+  }
+  if(cipher == "gcm"){
+    if(length(data) < 16)
+      stop("Envelope data is too short to contain an authentication tag")
+    n <- length(data)
+    aes_gcm_decrypt(data[seq_len(n - 16)], key = secret, iv = iv, tag = data[(n - 15):n])
+  } else {
+    aes_cbc_decrypt(data, key = secret, iv = iv)
+  }
+}
+
+check_envelope_key <- function(key){
+  if(!inherits(key, c("rsa", "mlkem")))
+    stop("Envelope encryption requires an RSA or ML-KEM key")
 }

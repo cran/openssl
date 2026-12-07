@@ -54,3 +54,21 @@ ed25519_keygen <- function(){
   key <- .Call(R_keygen_ed25519)
   structure(key, class = c("key", "ed25519"))
 }
+
+#' @export
+#' @rdname keygen
+#' @useDynLib openssl R_keygen_pqc
+#' @param variant which ML-DSA (FIPS 204) or ML-KEM (FIPS 203) parameter set
+#' to use. Post-quantum keys require OpenSSL 3.5 or newer, see [openssl_config()].
+mldsa_keygen <- function(variant = c("ML-DSA-65", "ML-DSA-44", "ML-DSA-87")){
+  key <- .Call(R_keygen_pqc, match.arg(variant))
+  structure(key, class = c("key", "mldsa"))
+}
+
+#' @export
+#' @rdname keygen
+#' @useDynLib openssl R_keygen_pqc
+mlkem_keygen <- function(variant = c("ML-KEM-768", "ML-KEM-512", "ML-KEM-1024")){
+  key <- .Call(R_keygen_pqc, match.arg(variant))
+  structure(key, class = c("key", "mlkem"))
+}

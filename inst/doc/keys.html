@@ -10,7 +10,7 @@
 
 
 
-<meta name="date" content="2026-11-16" />
+<meta name="date" content="2026-12-06" />
 
 <title>Importing and exporting RSA/DSA/EC keys</title>
 
@@ -351,7 +351,7 @@ display: none;
 
 <h1 class="title toc-ignore">Importing and exporting RSA/DSA/EC
 keys</h1>
-<h4 class="date">2026-11-16</h4>
+<h4 class="date">2026-12-06</h4>
 
 </div>
 
@@ -393,15 +393,15 @@ pubkey &lt;- key$pubkey
 bin &lt;- write_der(pubkey)
 print(bin)</code></pre>
 <pre><code> [1] 30 59 30 13 06 07 2a 86 48 ce 3d 02 01 06 08 2a 86 48 ce 3d 03 01 07 03 42
-[26] 00 04 fc 4d a0 e4 b0 50 9a 71 39 c5 3c 79 81 9c 26 4b 41 b2 b9 cd d1 ad aa
-[51] 7f b8 7a 7f 3e 5b a1 e4 2b 37 46 90 64 46 fd 1d 74 1c d4 47 17 ac 8d 67 33
-[76] 5b 06 7f 81 f2 18 a3 4f d3 22 2a f7 e8 51 b7 63</code></pre>
+[26] 00 04 87 1e ee 0b 18 08 8a 20 14 5e aa e0 5e 72 de 5d bf d4 a1 5d 3d 81 db
+[51] 50 87 b6 66 7c f0 b5 c5 34 eb 00 d3 80 9b c2 b8 40 03 fe 5b a4 9d a9 82 90
+[76] 48 36 d8 e2 98 a3 f5 96 64 89 ff 7b 90 47 5e 48</code></pre>
 <p>To read a DER key use <code>read_key</code> or
 <code>read_pubkey</code> with <code>der = TRUE</code>.</p>
 <pre class="r"><code>read_pubkey(bin, der = TRUE)</code></pre>
 <pre><code>[256-bit ecdsa public key]
-md5: 212676fe7ad12bee71a284dde6c81066
-sha256: 7b29527fcc20b19e9e3c15cb7dde6dce3409d670eca7fd5b090854e9f4a6027a</code></pre>
+md5: 2c9c5c6b575f51757c0e0d5404202641
+sha256: 3028a36f45678e5c7f838cca2a3bcfe1e66c5cc15851d3b256ceffeefc343957</code></pre>
 <p>Users typically don’t need to worry about the key’s underlying
 primes, but have a look at <code>key$data</code> if you are curious.</p>
 </div>
@@ -414,24 +414,24 @@ a header</strong>. The header identifies the key (and possibly
 encryption) type.</p>
 <pre class="r"><code>cat(write_pem(pubkey))</code></pre>
 <pre><code>-----BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE/E2g5LBQmnE5xTx5gZwmS0Gyuc3R
-rap/uHp/Pluh5Cs3RpBkRv0ddBzURxesjWczWwZ/gfIYo0/TIir36FG3Yw==
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEhx7uCxgIiiAUXqrgXnLeXb/UoV09
+gdtQh7ZmfPC1xTTrANOAm8K4QAP+W6SdqYKQSDbY4pij9ZZkif97kEdeSA==
 -----END PUBLIC KEY-----</code></pre>
 <pre class="r"><code>cat(write_pem(key, password = NULL))</code></pre>
 <pre><code>-----BEGIN PRIVATE KEY-----
-MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgXb9fgrvEHeBrqfXg
-SxXx6rSE/QoNLL+h5kSK3lf3/ZqhRANCAAT8TaDksFCacTnFPHmBnCZLQbK5zdGt
-qn+4en8+W6HkKzdGkGRG/R10HNRHF6yNZzNbBn+B8hijT9MiKvfoUbdj
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgf/Z/S964P7+KE06S
+BwZZMK0/q3i4fk357tWTZ5qTFXuhRANCAASHHu4LGAiKIBRequBect5dv9ShXT2B
+21CHtmZ88LXFNOsA04CbwrhAA/5bpJ2pgpBINtjimKP1lmSJ/3uQR15I
 -----END PRIVATE KEY-----</code></pre>
 <p>The PEM format allows for protecting private keys with a password. R
 will prompt you for the password when reading such a protected key.</p>
 <pre class="r"><code>cat(write_pem(key, password = &quot;supersecret&quot;))</code></pre>
 <pre><code>-----BEGIN ENCRYPTED PRIVATE KEY-----
-MIHrMFYGCSqGSIb3DQEFDTBJMDEGCSqGSIb3DQEFDDAkBBDgDbjDwZ1BHGxzH+pw
-3GtUAgIIADAMBggqhkiG9w0CCQUAMBQGCCqGSIb3DQMHBAh0dCs1BSe4gwSBkO+Y
-IPT+0aRcRsy0yZc3mcsKAPx5LmlQ5ZNCCdzWpHhM6aCFmFYp8vl0XAxAaAAiMCx4
-z8zffnTtF71i0K7lcD615URG5ZP0eib/PsV+1gjy1Ed2ghf89QmwIHCvCi6IJUY+
-+CC+wWEB/bYLhppX1NL5Dv91qNTHjirVJ9K0fDaC/JisLbdLBugvaVLuyB6TCg==
+MIHrMFYGCSqGSIb3DQEFDTBJMDEGCSqGSIb3DQEFDDAkBBAvtMdqfpjh2LDnDMkv
+XrovAgIIADAMBggqhkiG9w0CCQUAMBQGCCqGSIb3DQMHBAjfPlnsWlE9NASBkH2y
++9W0BnOXbAXRMfzpXL7f7HUq94Tr6RQa3zmOqoHrdhxwIhlYDJDUxW7AT93prowK
+Ej8gGjMzujJY6XwM5WuQA0bqI0QFz3Tp6yZD6xyBQ9e3kx0zrcMFaCWZfg2ieuoV
+ff3Wr3P85hZR0YrWkcqK5/F8+gwabFUfrPKGHIEILVggAMGwujjnX9A0mYabSw==
 -----END ENCRYPTED PRIVATE KEY-----</code></pre>
 </div>
 <div id="the-openssh-format" class="section level3">
@@ -443,13 +443,13 @@ There is no special format for private keys, OpenSSH uses PEM as
 well.</p>
 <pre class="r"><code>str &lt;- write_ssh(pubkey)
 print(str)</code></pre>
-<pre><code>[1] &quot;ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBPxNoOSwUJpxOcU8eYGcJktBsrnN0a2qf7h6fz5boeQrN0aQZEb9HXQc1EcXrI1nM1sGf4HyGKNP0yIq9+hRt2M=&quot;</code></pre>
+<pre><code>[1] &quot;ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIce7gsYCIogFF6q4F5y3l2/1KFdPYHbUIe2ZnzwtcU06wDTgJvCuEAD/luknamCkEg22OKYo/WWZIn/e5BHXkg=&quot;</code></pre>
 <p>The <code>read_pubkey</code> function will automatically detect if a
 file contains a <code>PEM</code> or <code>SSH</code> key.</p>
 <pre class="r"><code>read_pubkey(str)</code></pre>
 <pre><code>[256-bit ecdsa public key]
-md5: 212676fe7ad12bee71a284dde6c81066
-sha256: 7b29527fcc20b19e9e3c15cb7dde6dce3409d670eca7fd5b090854e9f4a6027a</code></pre>
+md5: 2c9c5c6b575f51757c0e0d5404202641
+sha256: 3028a36f45678e5c7f838cca2a3bcfe1e66c5cc15851d3b256ceffeefc343957</code></pre>
 </div>
 <div id="the-json-web-key-jwk-format" class="section level3">
 <h3>The JSON Web Key (JWK) format</h3>
@@ -464,8 +464,8 @@ jsonlite::prettify(json)</code></pre>
 <pre><code>{
     &quot;kty&quot;: &quot;EC&quot;,
     &quot;crv&quot;: &quot;P-256&quot;,
-    &quot;x&quot;: &quot;_E2g5LBQmnE5xTx5gZwmS0Gyuc3Rrap_uHp_Pluh5Cs&quot;,
-    &quot;y&quot;: &quot;N0aQZEb9HXQc1EcXrI1nM1sGf4HyGKNP0yIq9-hRt2M&quot;
+    &quot;x&quot;: &quot;hx7uCxgIiiAUXqrgXnLeXb_UoV09gdtQh7ZmfPC1xTQ&quot;,
+    &quot;y&quot;: &quot;6wDTgJvCuEAD_luknamCkEg22OKYo_WWZIn_e5BHXkg&quot;
 }
  </code></pre>
 <p>Keys from <code>jose</code> and <code>openssl</code> are the
@@ -475,8 +475,8 @@ identical(mykey, pubkey)</code></pre>
 <pre><code>[1] TRUE</code></pre>
 <pre class="r"><code>print(mykey)</code></pre>
 <pre><code>[256-bit ecdsa public key]
-md5: 212676fe7ad12bee71a284dde6c81066
-sha256: 7b29527fcc20b19e9e3c15cb7dde6dce3409d670eca7fd5b090854e9f4a6027a</code></pre>
+md5: 2c9c5c6b575f51757c0e0d5404202641
+sha256: 3028a36f45678e5c7f838cca2a3bcfe1e66c5cc15851d3b256ceffeefc343957</code></pre>
 </div>
 
 
